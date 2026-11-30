@@ -8,3 +8,5 @@
 "D-007,2026-11-23,Configuración,Pruebas,Entorno,30,ModuleNotFoundError: requests no estaba instalado en el intérprete de Python usado,Se instalaron las dependencias con python -m pip install -r requirements.txt"
 "D-008,2026-11-23,Desarrollo,Pruebas,Servicio externo,30,Overpass respondió 502, 504 o tiempo agotado a la consulta de límites municipales; solo se descargaron 9 de 10 municipios,Una consulta por municipio con varios servidores y reintento que retoma los faltantes"
 "D-009,2026-11-23,Desarrollo,Pruebas,Configuración,30,requirements.txt no incluía las librerías geoespaciales que necesita el flujo de GitHub,Se agregaron geopandas, pyogrio, pyproj y shapely con sus versiones"
+"D-010,2026-11-29,Configuración,Pruebas,Entorno,5,La instalación de psutil se canceló (Operation cancelled by user) al pegar varios comandos juntos en la terminal,Se ejecutó pip install psutil como único comando y se esperó a que terminara"
+"D-011,2026-11-29,Desarrollo,Pruebas,Pruebas,10,La prueba de fallo omitiendo reducir.py no detectó datos viejos,Se repitió la prueba omitiendo plata_osm.py cuyas salidas son exclusivas y ahí sí se detectó el fallo"

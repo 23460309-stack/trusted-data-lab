@@ -1,0 +1,40 @@
+﻿Sun Nov 29 20:47:28 2026    docs/E3/perfil_antes.prof
+
+         342553 function calls (335982 primitive calls) in 27.242 seconds
+
+   Ordered by: cumulative time
+   List reduced from 2659 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    427/1    0.010    0.000   27.242   27.242 {built-in method builtins.exec}
+        1    0.000    0.000   27.242   27.242 src/pipeline.py:1(<module>)
+        1    0.000    0.000   25.477   25.477 src/pipeline.py:62(main)
+       10    0.001    0.000   25.435    2.544 src/pipeline.py:47(ejecutar)
+       10    0.000    0.000   25.428    2.543 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:512(run)
+       10    0.000    0.000   25.266    2.527 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1175(communicate)
+       10    0.000    0.000   25.197    2.520 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1613(_communicate)
+       20    0.000    0.000   25.196    1.260 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\threading.py:1056(join)
+       20    0.002    0.000   25.195    1.260 {method 'join' of '_thread._ThreadHandle' objects}
+    20/10    0.000    0.000   25.194    2.519 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\threading.py:998(_bootstrap)
+    20/10    0.004    0.000   25.193    2.519 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\threading.py:1025(_bootstrap_inner)
+    20/10    0.000    0.000   25.191    2.519 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\threading.py:981(run)
+    20/10    0.000    0.000   25.189    2.519 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1608(_readerthread)
+    60/54    0.001    0.000   15.443    0.286 {method 'close' of '_io.TextIOWrapper' objects}
+    20/10   25.184    1.259    9.747    0.975 {method 'read' of '_io.TextIOWrapper' objects}
+    527/3    0.005    0.000    1.765    0.588 <frozen importlib._bootstrap>:1349(_find_and_load)
+    527/3    0.004    0.000    1.765    0.588 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+    506/3    0.003    0.000    1.762    0.587 <frozen importlib._bootstrap>:911(_load_unlocked)
+    420/3    0.002    0.000    1.762    0.587 <frozen importlib._bootstrap_external>:1020(exec_module)
+   1202/6    0.002    0.000    1.754    0.292 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+        1    0.000    0.000    1.744    1.744 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\__init__.py:1(<module>)
+   428/46    0.001    0.000    0.986    0.021 {built-in method builtins.__import__}
+      420    0.009    0.000    0.846    0.002 <frozen importlib._bootstrap_external>:1093(get_code)
+        1    0.000    0.000    0.791    0.791 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\core\api.py:1(<module>)
+  772/463    0.002    0.000    0.727    0.002 <frozen importlib._bootstrap>:1390(_handle_fromlist)
+      420    0.004    0.000    0.664    0.002 <frozen importlib._bootstrap_external>:1214(get_data)
+      420    0.493    0.001    0.493    0.001 {built-in method _io.open_code}
+        1    0.000    0.000    0.348    0.348 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\core\arrays\__init__.py:1(<module>)
+        1    0.000    0.000    0.335    0.335 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\site-packages\numpy\__init__.py:1(<module>)
+        1    0.000    0.000    0.327    0.327 C:\Users\Colibecas\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\core\groupby\__init__.py:1(<module>)
+
+

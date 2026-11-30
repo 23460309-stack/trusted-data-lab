@@ -1,0 +1,36 @@
+{
+  "etiqueta": "enproceso",
+  "modo": "enproceso",
+  "fecha_utc": "2026-11-30 03:00",
+  "equipo": "Windows 11, Python 3.13.1, 12 CPU",
+  "mediana_segundos": 8.21,
+  "mediana_memoria_pico_mb": 228.3,
+  "mediana_lineas_error": 0,
+  "corridas_fallidas": 0,
+  "corridas": [
+    {
+      "corrida": 1,
+      "segundos": 8.35,
+      "memoria_pico_mb": 228.4,
+      "codigo_salida": 0,
+      "lineas_error_en_log": 0,
+      "filas_bitacora_calidad": 21
+    },
+    {
+      "corrida": 2,
+      "segundos": 8.21,
+      "memoria_pico_mb": 228.3,
+      "codigo_salida": 0,
+      "lineas_error_en_log": 0,
+      "filas_bitacora_calidad": 23
+    },
+    {
+      "corrida": 3,
+      "segundos": 8.04,
+      "memoria_pico_mb": 222.1,
+      "codigo_salida": 0,
+      "lineas_error_en_log": 0,
+      "filas_bitacora_calidad": 25
+    }
+  ]
+}

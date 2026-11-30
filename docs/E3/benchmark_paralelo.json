@@ -1,0 +1,36 @@
+{
+  "etiqueta": "paralelo",
+  "modo": "paralelo",
+  "fecha_utc": "2026-11-30 03:02",
+  "equipo": "Windows 11, Python 3.13.1, 12 CPU",
+  "mediana_segundos": 19.9,
+  "mediana_memoria_pico_mb": 290.4,
+  "mediana_lineas_error": 0,
+  "corridas_fallidas": 0,
+  "corridas": [
+    {
+      "corrida": 1,
+      "segundos": 20.14,
+      "memoria_pico_mb": 290.4,
+      "codigo_salida": 0,
+      "lineas_error_en_log": 0,
+      "filas_bitacora_calidad": 27
+    },
+    {
+      "corrida": 2,
+      "segundos": 19.9,
+      "memoria_pico_mb": 293.9,
+      "codigo_salida": 0,
+      "lineas_error_en_log": 0,
+      "filas_bitacora_calidad": 29
+    },
+    {
+      "corrida": 3,
+      "segundos": 19.59,
+      "memoria_pico_mb": 285.4,
+      "codigo_salida": 0,
+      "lineas_error_en_log": 0,
+      "filas_bitacora_calidad": 31
+    }
+  ]
+}

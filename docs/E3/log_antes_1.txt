@@ -1,0 +1,18 @@
+=== Pipeline Bronce -> Plata -> Oro ===
+[OK] Integración y conciliación de fuentes (1.5 s)
+[OK] Puerta de Calidad (Plata y cuarentena) (3.8 s)
+[OK] Valores faltantes (7.7 s)
+[OK] Atípicos y ruido (3.0 s)
+[OK] Normalización (inicio de Oro) (4.4 s)
+[OK] Discretización y jerarquías (1.4 s)
+[OK] Reducción de datos (1.4 s)
+[OK] Plata geoespacial (OpenStreetMap) (3.9 s)
+[OK] Oro geoespacial y mapa (3.1 s)
+[OK] Linaje de datos (1.6 s)
+
+=== Resumen ===
+Puerta de Calidad (series): entrada 2510 | válidos 2510 | cuarentena 0
+Puerta de Calidad (tiendas): entrada 209 | válidos 209 | cuarentena 0
+Capa Oro: tabla_oro 694 filas x 39 columnas | tiendas_oro 209 filas
+Último mes con dato: 2026-10-01
+Pipeline completado.

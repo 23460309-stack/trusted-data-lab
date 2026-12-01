@@ -36,3 +36,8 @@ fecha_captura_utc,fuente,serie,id,observaciones,archivo,estado
 2026-11-30T03:51:17.894974+00:00,banxico,inpc_nacional,SP1,82,datos/bronce/banxico/inpc_nacional_20261130.json,ok
 2026-11-30T03:51:45.454256+00:00,osm,tiendas_colima,overpass,0,,error
 2026-11-30T03:51:45.454256+00:00,osm,limites_municipales_colima,overpass,9,datos/bronce/osm/limites_municipales_colima_20261130.json,parcial
+2026-12-01T04:18:03.943946+00:00,inegi,inpc_nacional_inegi,910392,694,datos/bronce/inegi/inpc_nacional_inegi_20261201.json,ok
+2026-12-01T04:18:03.943946+00:00,banxico,tipo_cambio_fix,SF43718,1739,datos/bronce/banxico/tipo_cambio_fix_20261201.json,ok
+2026-12-01T04:18:03.943946+00:00,banxico,inpc_nacional,SP1,82,datos/bronce/banxico/inpc_nacional_20261201.json,ok
+2026-12-01T04:18:31.229837+00:00,osm,tiendas_colima,overpass,209,datos/bronce/osm/tiendas_colima_20261201.json,ok
+2026-12-01T04:18:31.229837+00:00,osm,limites_municipales_colima,overpass,10,datos/bronce/osm/limites_municipales_colima_20261201.json,ok

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte Técnico Ejecutivo</title><style>
+@page { size: A4; margin: 18mm 16mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 22pt; margin: 0 0 4pt; color: #0e3d7e; }
+h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #0e3d7e; border-bottom: 1px solid #cce3fd; padding-bottom: 2pt; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8ccd2; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+th { background: #eef4fc; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f3f5; padding: 0 2pt; border-radius: 2pt; }
+pre { background: #f2f3f5; padding: 7pt 9pt; border-radius: 4pt; font-size: 8.8pt; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+</style></head><body><h1>Reporte Técnico Ejecutivo · Trusted Data Lab</h1>
+<p><strong>Observatorio de precios y tiendas de Colima</strong></p>
+<p><strong>Autor:</strong> Kevin Gilberto Borjas Avalos (trabajo individual) · Ingeniería de Datos, Instituto Tecnológico de Colima</p>
+<p><strong>Fecha:</strong> 4 de diciembre de 2026 · <strong>Tag final:</strong> <code>e4</code></p>
+<p><strong>Repositorio:</strong> https://github.com/23460309-stack/trusted-data-lab</p>
+<h2>1. Resumen ejecutivo</h2>
+<p>Trusted Data Lab es un pipeline de datos automatizado que toma tres fuentes públicas (INEGI, Banxico y OpenStreetMap), las valida y las convierte en tablas confiables sobre inflación, tipo de cambio y distribución de tiendas en Colima. Los datos pasan por tres capas (Bronce, Plata y Oro) en 10 etapas, con una puerta de calidad que envía a cuarentena lo que no cumple, linaje en cada fila y una declaración de ética.</p>
+<p>Resultados principales:</p>
+<ul>
+<li><strong>Datos:</strong> serie mensual de 694 filas por 39 columnas (enero de 1969 a octubre de 2026) y 209 tiendas en 9 de los 10 municipios de Colima. La última corrida no envió ningún registro a cuarentena (0 de 2510 en series y 0 de 209 en tiendas).</li>
+<li><strong>Optimización (E3):</strong> el pipeline pasó de 25.55 s a 8.21 s (68 % menos) con solo 9 % más de memoria, con resultados idénticos comprobados por hash.</li>
+<li><strong>Confiabilidad:</strong> el pipeline detecta salidas que no se regeneraron; antes podía reportar éxito con datos viejos.</li>
+<li><strong>Automatización:</strong> un flujo de GitHub Actions lo ejecuta cada lunes.</li>
+<li><strong>Publicación:</strong> el dataset curado se publica bajo licencia ODbL 1.0 con datasheet, diccionario de datos y sumas de verificación.</li>
+<li><strong>Presentación:</strong> una página web local muestra gráficas, mapa y calidad de los datos. El proyecto se presentó en el Demo Day del 2 de diciembre.</li>
+</ul>
+<h2>2. Problema y objetivo</h2>
+<p>Los datos económicos y geográficos de México son públicos, pero están dispersos en formatos distintos, con huecos y sin trazabilidad. Quien quiere analizar precios y comercio local en Colima pierde tiempo limpiando datos y no puede comprobar de dónde viene cada cifra.</p>
+<p><strong>Objetivo:</strong> construir un observatorio reproducible que integre esas fuentes, controle su calidad, documente su origen y limitaciones, y entregue tablas listas para usar, actualizadas de forma automática.</p>
+<h2>3. Arquitectura</h2>
+<pre><code>INEGI, Banxico, OpenStreetMap
+          |
+          v
+BRONCE   dato crudo + manifiesto
+          |
+          v
+PLATA    puerta de calidad y cuarentena
+          |
+          v
+ORO      tablas finales + linaje
+          |
+          v
+dataset/ y web/
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Función</th>
+<th>Carpeta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bronce</td>
+<td>Guarda cada descarga tal como llegó, con un manifiesto</td>
+<td><code>datos/bronce/</code></td>
+</tr>
+<tr>
+<td>Plata</td>
+<td>Integra, valida (Pandera), imputa y marca atípicos; lo rechazado va a cuarentena</td>
+<td><code>datos/plata/</code>, <code>datos/cuarentena/</code></td>
+</tr>
+<tr>
+<td>Oro</td>
+<td>Tablas finales: normalización, discretización, reducción, tiendas por municipio y linaje</td>
+<td><code>datos/oro/</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Las 10 etapas de <code>src/pipeline.py</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Etapa</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Integración y conciliación de fuentes</td>
+<td><code>integrar.py</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Puerta de Calidad (Plata y cuarentena)</td>
+<td><code>puerta_calidad.py</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Valores faltantes</td>
+<td><code>faltantes.py</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Atípicos y ruido</td>
+<td><code>atipicos.py</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Normalización (inicio de Oro)</td>
+<td><code>normalizar.py</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Discretización y jerarquías</td>
+<td><code>discretizar.py</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Reducción de datos</td>
+<td><code>reducir.py</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Plata geoespacial (OpenStreetMap)</td>
+<td><code>plata_osm.py</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Oro geoespacial y mapa</td>
+<td><code>oro_osm.py</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Linaje de datos</td>
+<td><code>linaje.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2>4. Fuentes de datos</h2>
+<table>
+<thead>
+<tr>
+<th>Fuente</th>
+<th>Datos</th>
+<th>Acceso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INEGI, Banco de Información Económica</td>
+<td>INPC nacional (serie 910392), desde 1969</td>
+<td>API de Indicadores, con token gratuito</td>
+</tr>
+<tr>
+<td>Banxico, Sistema de Información Económica</td>
+<td>Tipo de cambio FIX (SF43718) e INPC (SP1), desde 2020</td>
+<td>API del SIE, con token gratuito</td>
+</tr>
+<tr>
+<td>OpenStreetMap (Overpass)</td>
+<td>Tiendas de conveniencia, supermercados y tiendas generales; límites municipales</td>
+<td>API pública, una consulta por municipio</td>
+</tr>
+</tbody>
+</table>
+<p>Decisiones sobre las fuentes: el INPC es nacional porque la serie de Colima no estaba disponible en la fuente consultada. Se evaluó el DENUE de INEGI para las tiendas, pero su API no devolvió resultados y se sustituyó por OpenStreetMap.</p>
+<h2>5. Cómo reproducir y operar el pipeline</h2>
+<p><strong>Requisitos:</strong> Python 3.13 (probado en Windows), Git, y un token gratuito de INEGI y otro de Banxico.</p>
+<p><strong>Instalación:</strong></p>
+<pre><code>git clone https://github.com/23460309-stack/trusted-data-lab.git
+cd trusted-data-lab
+python -m pip install -r requirements.txt
+</code></pre>
+<p><strong>Tokens:</strong> los scripts de extracción leen los tokens de INEGI y Banxico de variables de entorno. En GitHub Actions se guardan como secretos del repositorio (Settings, Secrets and variables, Actions). Los nombres exactos de las variables están en <code>src/extractor.py</code> y en <code>.github/workflows/captura.yml</code>. Los tokens nunca se escriben en el código.</p>
+<p><strong>Ejecución, en orden:</strong></p>
+<pre><code>python src/extractor.py          # descarga INEGI y Banxico hacia Bronce
+python src/extractor_osm.py      # descarga tiendas y límites de OpenStreetMap
+python src/pipeline.py           # Plata y Oro (modo por defecto: enproceso)
+python src/publicar_dataset.py   # arma la carpeta dataset/
+python src/generar_web.py --servir   # abre la página en http://localhost:8000
+</code></pre>
+<p><strong>Resultado esperado de <code>pipeline.py</code>:</strong> diez líneas <code>[OK]</code>, un resumen con las cifras de la puerta de calidad (por ejemplo 2510 series y 209 tiendas, ninguna en cuarentena), la tabla Oro de 694 filas por 39 columnas, y <code>Pipeline completado.</code> Si falla, imprime <code>[FALLO]</code> con el nombre de la etapa y termina con código 1.</p>
+<p><strong>Modos del pipeline:</strong> <code>--modo enproceso</code> (por defecto, el más rápido), <code>--modo secuencial</code> (versión original, un proceso por etapa) y <code>--modo paralelo</code> (descartado por su consumo de memoria).</p>
+<p><strong>Automatización:</strong> el flujo "Pipeline Bronce, Plata y Oro" (<code>.github/workflows/captura.yml</code>) se ejecuta cada lunes a las 14:00 UTC y también a demanda. Descarga las fuentes, ejecuta el pipeline y guarda los datos nuevos en el repositorio con un commit del bot. Tarda entre 9 y 25 minutos, sobre todo por la descarga de OpenStreetMap.</p>
+<p><strong>Medición:</strong> <code>python src/benchmark.py --etiqueta prueba --modo enproceso --corridas 3</code> mide tiempo, memoria pico y errores.</p>
+<h2>6. Calidad, linaje y ética</h2>
+<ul>
+<li><strong>Puerta de calidad:</strong> validaciones con Pandera sobre series y tiendas; los registros rechazados se envían a cuarentena y quedan en una bitácora.</li>
+<li><strong>Datos faltantes y atípicos:</strong> se imputan y se marcan en columnas propias; los valores extremos se recortan en columnas separadas, sin borrar el dato original.</li>
+<li><strong>Linaje:</strong> cada fila conserva su fuente (<code>fuentes_bronce</code>) y su fecha de ingesta; las tiendas conservan el archivo de origen y la fecha base de OpenStreetMap.</li>
+<li><strong>Verificación de salidas:</strong> el pipeline comprueba que las 14 salidas esperadas existan y se hayan regenerado en la corrida actual.</li>
+<li><strong>Ética:</strong> solo datos públicos y agregados; no se conservan nombres de establecimientos ni datos de personas. Se citan las licencias (ODbL de OpenStreetMap, datos oficiales de INEGI y Banxico).</li>
+<li><strong>Sesgos declarados:</strong> la cobertura de OpenStreetMap es muy desigual (Manzanillo concentra 93 de las 209 tiendas; Ixtlahuacán no tiene ninguna) y refleja el mapeo, no el comercio real. El INPC es nacional, no de Colima.</li>
+</ul>
+<h2>7. Optimización medida (E3)</h2>
+<table>
+<thead>
+<tr>
+<th>Versión</th>
+<th>Tiempo (mediana de 3)</th>
+<th>Memoria pico</th>
+<th>Errores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Antes (secuencial, original)</td>
+<td>25.55 s</td>
+<td>210.1 MB</td>
+<td>0</td>
+</tr>
+<tr>
+<td>En proceso (elegida)</td>
+<td>8.21 s (-68 %)</td>
+<td>228.3 MB (+9 %)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Paralelo (descartada)</td>
+<td>19.90 s (-22 %)</td>
+<td>290.4 MB (+38 %)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>El perfil mostró que el tiempo se iba en arrancar Python y reimportar pandas en cada una de las 10 etapas. Ejecutar las etapas en un solo proceso eliminó ese costo. Los archivos de salida son idénticos a los de la versión original (comparación por hash SHA-256).</p>
+<p><strong>Reducción de errores:</strong> se encontró un fallo silencioso (el pipeline solo comprobaba que las salidas existieran, así que podía reportar éxito con datos viejos). Ahora exige que se hayan regenerado. En la prueba, al omitir una etapa a propósito, antes terminaba con éxito (código 0) y ahora falla (código 1) y lista los archivos viejos.</p>
+<h2>8. Dataset publicado</h2>
+<p>La carpeta <code>dataset/</code> contiene cuatro archivos de datos (serie mensual, tiendas, tiendas por municipio y límites municipales), un diccionario de datos, metadatos, sumas SHA-256 y la licencia. Se publica bajo <strong>ODbL 1.0</strong>, porque incluye datos derivados de OpenStreetMap, cuya licencia exige compartir igual. La ficha completa (motivación, composición, recolección, preprocesamiento y usos recomendados y no recomendados) está en <code>docs/E3/datasheet.md</code>.</p>
+<h2>9. Guía de operación y solución de problemas</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git push</code> rechazado con error 403</td>
+<td>Credencial de otra cuenta guardada en Windows</td>
+<td>Borrar la credencial guardada y autenticarse con la cuenta correcta</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code></td>
+<td>Dependencias sin instalar</td>
+<td><code>python -m pip install -r requirements.txt</code></td>
+</tr>
+<tr>
+<td>Overpass responde 502, 504 o se agota el tiempo</td>
+<td>Servidores de OpenStreetMap saturados</td>
+<td>El extractor reintenta con varios servidores; si faltan municipios, repetir con <code>--solo-limites</code> o más tarde</td>
+</tr>
+<tr>
+<td><code>git push</code> rechazado ("fetch first")</td>
+<td>El flujo de GitHub subió datos mientras se trabajaba</td>
+<td><code>git pull --no-rebase --no-edit</code> y volver a subir; no hacer <code>push</code> mientras corre el flujo</td>
+</tr>
+<tr>
+<td><code>git pull</code> aborta por cambios locales en <code>datos/</code></td>
+<td>El pipeline regeneró archivos que el bot también cambió</td>
+<td><code>git restore</code> de esos archivos y repetir el <code>pull</code></td>
+</tr>
+<tr>
+<td><code>[FALLO] Salidas sin regenerar</code></td>
+<td>Una etapa no produjo su archivo en esta corrida</td>
+<td>Revisar la etapa indicada; correr el pipeline completo</td>
+</tr>
+<tr>
+<td>El flujo de GitHub falla al instalar librerías</td>
+<td><code>requirements.txt</code> incompleto</td>
+<td>Agregar las librerías (geopandas, pyogrio, pyproj, shapely) con sus versiones</td>
+</tr>
+</tbody>
+</table>
+<h2>10. Relatoría final de aprendizaje</h2>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Qué se construyó</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0</td>
+<td>Repositorio, propuesta, entrevista de campo a un dueño de abarrotes, extractor de la capa Bronce y flujo automático</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>Plata y Oro de series: integración, puerta de calidad, faltantes, atípicos, normalización, discretización y reducción</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Datos geoespaciales de OpenStreetMap, linaje, ética y pipeline automático completo</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Optimización medida, dataset publicado con datasheet</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Presentación en el Demo Day y este reporte</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aprendizajes:</strong></p>
+<ul>
+<li><strong>Medir antes de optimizar.</strong> Mi hipótesis era que el cuello de botella estaba en la red o en pandas; era el arranque repetido de procesos.</li>
+<li><strong>"Sin errores" no es lo mismo que "confiable".</strong> El pipeline podía fallar sin avisar; una verificación pequeña lo arregló.</li>
+<li><strong>Las fuentes reales fallan.</strong> Una serie que no existía, una API sin resultados y servidores saturados obligaron a cambiar de plan y documentarlo.</li>
+<li><strong>Documentar las limitaciones da credibilidad.</strong> Declarar los sesgos de OpenStreetMap y el INPC nacional hace más útil el dato, no menos.</li>
+<li><strong>Registrar los errores ayuda.</strong> Mi sistema de calidad personal acumuló 11 defectos con su corrección; varios se repitieron en forma de patrón (red, entorno, configuración).</li>
+</ul>
+<h2>11. Modelo de negocio y sostenibilidad</h2>
+<p><strong>Propuesta de valor:</strong> los datos de origen son gratuitos; lo que se ofrece es tenerlos actualizados, validados, con procedencia documentada y listos para usar, sin que el cliente tenga que limpiarlos.</p>
+<table>
+<thead>
+<tr>
+<th>Clientes posibles</th>
+<th>Qué obtienen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comercios y cadenas locales</td>
+<td>Zonas con poca cobertura de tiendas y seguimiento de la inflación para ajustar precios</td>
+</tr>
+<tr>
+<td>Importadores y negocios que compran en dólares</td>
+<td>Tipo de cambio e INPC en una sola vista actualizada</td>
+</tr>
+<tr>
+<td>Gobierno municipal o estatal y cámaras de comercio</td>
+<td>Distribución del comercio por municipio con cada cifra rastreable</td>
+</tr>
+<tr>
+<td>Consultores, analistas y estudiantes</td>
+<td>Tablas listas en lugar de semanas de limpieza</td>
+</tr>
+<tr>
+<td>Empresas de datos</td>
+<td>Un esquema Bronce, Plata y Oro reutilizable con otras fuentes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Posibles ingresos (hipótesis por validar con clientes):</strong> suscripción por actualización periódica de datos y tablero, servicio a la medida (nuevas fuentes o municipios) y consultoría de calidad de datos. Antes de fijar precios habría que validar la disposición a pagar con entrevistas, como la que se hizo en E0.</p>
+<p><strong>Costos:</strong> las fuentes y GitHub Actions son gratuitos en este uso; el costo principal es el tiempo de mantenimiento y, si se vendiera, un alojamiento para la página en línea.</p>
+<p><strong>Sostenibilidad técnica:</strong> ejecución semanal automática, código modular por etapas, dependencias fijadas, pruebas de verificación de salidas y bitácora de calidad.</p>
+<p><strong>Riesgos y cómo mitigarlos:</strong></p>
+<ul>
+<li><strong>Dependencia de APIs externas</strong> (cambios o caídas): guardar siempre Bronce, reintentos con varios servidores.</li>
+<li><strong>Licencia ODbL (compartir igual):</strong> conservar la atribución y publicar las bases derivadas con la misma licencia.</li>
+<li><strong>Gestión de tokens:</strong> guardarlos solo como secretos y regenerarlos si se exponen.</li>
+<li><strong>Cobertura desigual de OpenStreetMap:</strong> declararla y, en una versión comercial, complementar con otras fuentes.</li>
+</ul>
+<h2>12. Limitaciones y trabajo futuro</h2>
+<ul>
+<li>El INPC es nacional; buscar una fuente con detalle por ciudad.</li>
+<li>Las mediciones se hicieron en un solo equipo, con 3 corridas por versión.</li>
+<li>La descarga de OpenStreetMap depende de servidores públicos y puede alargar el flujo automático hasta cerca de 25 minutos.</li>
+<li>Trabajo futuro: más fuentes (ventas y precios por producto), una versión en línea de la página, y que el flujo de GitHub haga <code>git pull</code> antes de subir sus datos para evitar rechazos.</li>
+</ul>
+<h2>13. Anexo: entregas y enlaces</h2>
+<table>
+<thead>
+<tr>
+<th>Entrega</th>
+<th>Contenido</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0</td>
+<td>Propuesta, capa Bronce, flujo automático</td>
+<td><code>e0</code></td>
+</tr>
+<tr>
+<td>E1</td>
+<td>Plata y Oro de series</td>
+<td><code>e1</code></td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Geoespacial, linaje, ética y pipeline completo</td>
+<td><code>e2</code></td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Optimización, dataset y datasheet</td>
+<td><code>e3</code></td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Reporte final y Demo Day</td>
+<td><code>e4</code></td>
+</tr>
+</tbody>
+</table>
+<p>Documentos clave: <code>docs/E3/optimizacion.md</code>, <code>docs/E3/datasheet.md</code>, <code>docs/etica-datos.md</code>, <code>docs/relatoria-E1.md</code> a <code>docs/relatoria-E3.md</code> y <code>dataset/LICENCIA.md</code>.</p></body></html>

@@ -13,10 +13,10 @@ Cada registro de la capa Oro puede rastrearse hasta su archivo de la capa Bronce
 
 | Serie | Archivo de Bronce | Fecha de ingesta (UTC) |
 |---|---|---|
-| inpc_nacional | `datos/bronce/banxico/inpc_nacional_20261124.json` | 2026-11-24T01:18:18.728570+00:00 |
-| inpc_nacional_inegi | `datos/bronce/inegi/inpc_nacional_inegi_20261124.json` | 2026-11-24T01:18:18.728570+00:00 |
-| tipo_cambio_fix | `datos/bronce/banxico/tipo_cambio_fix_20261124.json` | 2026-11-24T01:18:18.728570+00:00 |
-| tiendas_colima | `datos/bronce/osm/tiendas_colima_20261124.json` | 2026-11-24T01:18:45.766157+00:00 |
+| inpc_nacional | `datos/bronce/banxico/inpc_nacional_20261201.json` | 2026-12-01T04:18:03.943946+00:00 |
+| inpc_nacional_inegi | `datos/bronce/inegi/inpc_nacional_inegi_20261201.json` | 2026-12-01T04:18:03.943946+00:00 |
+| tipo_cambio_fix | `datos/bronce/banxico/tipo_cambio_fix_20261201.json` | 2026-12-01T04:18:03.943946+00:00 |
+| tiendas_colima | `datos/bronce/osm/tiendas_colima_20261201.json` | 2026-12-01T04:18:31.229837+00:00 |
 
 ## 3. Verificaciones automáticas
 
@@ -24,7 +24,7 @@ Cada registro de la capa Oro puede rastrearse hasta su archivo de la capa Bronce
 - Todos los archivos de Bronce citados existen en el repositorio.
 - Las cifras agregadas por municipio coinciden con las tiendas de origen (`src/oro_osm.py`).
 - Archivos de Bronce por mes en `tabla_oro`: {1: 612, 3: 82} (los meses anteriores a 2020 solo vienen del INEGI).
-- Filas en la tabla de linaje: 858. Registros de Plata que aún no llegan a Oro por corresponder a meses sin INPC publicado: 14.
+- Filas en la tabla de linaje: 858. Registros de Plata que aún no llegan a Oro por corresponder a meses sin INPC publicado: 19.
 
 ## 4. Ejemplo: rastrear el mes 2026-10
 
